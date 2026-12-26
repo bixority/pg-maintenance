@@ -3,6 +3,7 @@ use chrono::{Duration, Utc};
 use clap::Parser;
 use log::{error, info};
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions, PgSslMode};
+use sqlx::{AssertSqlSafe, SqlSafeStr};
 use std::str::FromStr;
 use std::time::Duration as StdDuration;
 
@@ -168,15 +169,17 @@ async fn cleanup_table(
             col = config.timestamp_column
         )
     };
+    // Safe: `TableConfig` accepts only names made of ASCII letters, digits and `_`.
+    let stmt = AssertSqlSafe(stmt).into_sql_str();
 
     loop {
         let mut tx = with_timeout(timeout, pool.begin()).await?;
 
         // Build query with proper .bind() for values
         let query = if batch_size > 0 {
-            sqlx::query(&stmt).bind(cutoff).bind(batch_size)
+            sqlx::query(stmt.clone()).bind(cutoff).bind(batch_size)
         } else {
-            sqlx::query(&stmt).bind(cutoff)
+            sqlx::query(stmt.clone()).bind(cutoff)
         };
 
         let result = with_timeout(timeout, query.execute(&mut *tx)).await;

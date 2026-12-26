@@ -1,8 +1,8 @@
-FROM --platform=$TARGETOS/$TARGETARCH rust:1.98.1-slim-trixie AS build-image
+FROM --platform=$TARGETOS/$TARGETARCH rust:1.100.1-slim-trixie AS build-image
 LABEL org.opencontainers.image.description="PostgreSQL maintenance tool"
 LABEL authors="Bixority SIA"
 
-ARG upx_version=5.1.0
+ARG upx_version=5.3.1
 ARG TARGETARCH
 ARG TARGETOS
 
