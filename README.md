@@ -29,18 +29,20 @@ export DB_PASSWORD="dev"
 - `--ssl-mode`: SSL mode: `disable`, `require` (default), `verify-ca`, `verify-full`
 - `--db-name`: Database name (required)
 - `--table`: Table(s) in format `table[:timestampColumn=created_at[:days=0]]`, can be repeated
-- `--batch`: Optional batch size for cleanup (default: `0` means delete all matching rows in one transaction)
+- `--batch`: Optional batch size for cleanup (default: `1000`; `0` deletes all matching rows in one transaction)
 - `--timeout`: Single DB operation timeout in seconds, e.g. `60s`, `0s` to disable
 
 Environment variables:
 - `DB_USERNAME` (required)
 - `DB_PASSWORD` (required)
 
+If a table fails, the tool logs the error, continues with the next table and exits with status 1 at the end.
+
 ## Container run
 ```shell
 podman run --rm --network host \
   -e DB_USERNAME="dev" -e DB_PASSWORD="dev" \
-  pg-maintenance:local /pg-maintenance --host localhost --port 5432 \
+  pg-maintenance:local --host localhost --port 5432 \
   --ssl-mode disable --db-name dev --table dev:created_at:365 --table dev2 --batch 100 \
   --timeout 0s
 ```

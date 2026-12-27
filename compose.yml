@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:18.2
+    image: docker.io/library/postgres:19.0
     ports:
       - "5432:5432"
     environment:
@@ -13,7 +13,7 @@ services:
       timeout: 15s
       retries: 10
     volumes:
-      - db:/var/lib/postgresql/18
+      - db:/var/lib/postgresql/19
     networks:
       common:
         aliases:
@@ -28,10 +28,10 @@ services:
       DB_USERNAME: "dev"
       DB_PASSWORD: "dev"
     command: [
-      "/pg_maintenance",
       "--host", "${POSTGRES_HOST:-db}",
       "--port", "${POSTGRES_PORT:-5432}",
-      "--db-name", "${POSTGRES_DB:-dev}",
+      "--ssl-mode", "disable",
+      "--db-name", "${POSTGRES_DB:-db}",
       "--table", "dev:created_at:10",
       "--table", "dev2::10",
       "--batch", "100",

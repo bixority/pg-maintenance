@@ -242,18 +242,29 @@ async fn main() -> Result<()> {
 
     info!("Connected to the database successfully");
 
+    let mut failed = 0;
+
     for table_str in &args.tables {
         let config = match TableConfig::from_str(table_str) {
             Ok(c) => c,
             Err(e) => {
                 error!("Invalid table format {table_str}: {e}");
+                failed += 1;
                 continue;
             }
         };
 
         if let Err(e) = cleanup_table(&pool, &config, args.batch, args.timeout).await {
             error!("Failed to cleanup table {}: {}", config.name, e);
+            failed += 1;
         }
+    }
+
+    if failed > 0 {
+        bail!(
+            "Cleanup failed for {failed} of {} tables",
+            args.tables.len()
+        );
     }
 
     Ok(())
